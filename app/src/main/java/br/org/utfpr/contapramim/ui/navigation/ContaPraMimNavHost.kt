@@ -5,11 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,6 +13,7 @@ import androidx.navigation.compose.rememberNavController
 import br.org.utfpr.contapramim.ui.screens.CadastroPessoasScreen
 import br.org.utfpr.contapramim.ui.screens.LancarDespesasScreen
 import br.org.utfpr.contapramim.ui.screens.MenuPrincipalScreen
+import br.org.utfpr.contapramim.ui.screens.RatearContaScreen
 import br.org.utfpr.contapramim.ui.viewmodel.ContaPraMimViewModel
 
 @Composable
@@ -87,9 +84,10 @@ fun ContaPraMimNavHost(
         }
 
         composable(AppRoutes.RATEAR_CONTA) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(text = "Ratear Conta")
-            }
+            RatearContaScreen(
+                viewModel = viewModel,
+                onVoltarClick = { navController.popBackStack() }
+            )
         }
     }
 }
