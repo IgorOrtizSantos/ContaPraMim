@@ -49,11 +49,6 @@ class DatabaseHandler private constructor(context: Context) :
         onCreate(db)
     }
 
-    /**
-     * Persiste a pessoa em todasAsPessoas (histórico para AutoComplete)
-     * e em pessoaParaRatear (participantes do rateio atual).
-     * Retorna false se a pessoa já estiver cadastrada no rateio atual.
-     */
     override fun cadastrarPessoa(nome: String): Boolean {
         val nomeLimpo = nome.trim()
         if (nomeLimpo.isEmpty()) return false
@@ -231,10 +226,6 @@ class DatabaseHandler private constructor(context: Context) :
         )
     }
 
-    /**
-     * Limpa os participantes e despesas do rateio atual,
-     * preservando a tabela todasAsPessoas para sugestões futuras.
-     */
     override fun limparRateioAtual() {
         val db = writableDatabase
         db.beginTransaction()

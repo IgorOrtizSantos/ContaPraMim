@@ -28,7 +28,6 @@ class ContaPraMimViewModel(
     private val dataSource: ContaPraMimDataSource
 ) : ViewModel() {
 
-    // Estado da tela Cadastro de Pessoas
     var nomePessoaInput by mutableStateOf("")
         private set
 
@@ -38,7 +37,6 @@ class ContaPraMimViewModel(
     var pessoasParaRatear by mutableStateOf<List<Pessoa>>(emptyList())
         private set
 
-    // Estado da tela Lançar Despesas
     var valorDespesaInput by mutableStateOf("")
         private set
 
@@ -51,7 +49,6 @@ class ContaPraMimViewModel(
     var despesas by mutableStateOf<List<Despesa>>(emptyList())
         private set
 
-    // Estado da tela Ratear Conta
     var resumoRateio by mutableStateOf(
         ResumoRateio(
             itens = emptyList(),
@@ -71,7 +68,6 @@ class ContaPraMimViewModel(
         despesas = dataSource.listarDespesas()
         sugestoesPessoas = dataSource.buscarSugestoesPessoas(nomePessoaInput)
 
-        // Mantém seleção válida no Spinner "Quem Paga"
         if (pessoasParaRatear.none { it.nome.equals(paganteSelecionado, ignoreCase = true) }) {
             paganteSelecionado = pessoasParaRatear.firstOrNull()?.nome.orEmpty()
         }
@@ -114,8 +110,6 @@ class ContaPraMimViewModel(
     }
 
     fun onValorDespesaChanged(novoValor: String) {
-        // Permite apenas dígitos, um separador decimal (vírgula ou ponto),
-        // até 7 dígitos na parte inteira e até 2 casas decimais.
         val filtrado = buildString {
             var temSeparador = false
             var digitosInteiros = 0

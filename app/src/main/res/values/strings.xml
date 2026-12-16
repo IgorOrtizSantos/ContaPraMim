@@ -1,14 +1,12 @@
 <resources>
     <string name="app_name">ContaPraMim</string>
 
-    <!-- Menu Principal -->
     <string name="menu_titulo">Conta Pra Mim</string>
     <string name="menu_subtitulo">Partilha de contas em refeições coletivas</string>
     <string name="menu_cadastro_pessoas">Cadastro de Pessoas</string>
     <string name="menu_lancar_despesas">Lançar Despesas</string>
     <string name="menu_ratear_conta">Ratear Conta</string>
 
-    <!-- Cadastro de Pessoas -->
     <string name="cadastro_titulo">Cadastrar Pessoa</string>
     <string name="cadastro_label_nome">Nome:</string>
     <string name="cadastro_hint_nome">Digite o nome da pessoa</string>
@@ -20,7 +18,6 @@
     <string name="cadastro_sucesso">%1$s adicionada(o) ao rateio.</string>
     <string name="cadastro_removida">%1$s removida(o) do rateio.</string>
 
-    <!-- Lançar Despesas -->
     <string name="despesa_titulo">Lançar Despesas</string>
     <string name="despesa_label_valor">Valor:</string>
     <string name="despesa_hint_valor">0,00</string>
@@ -36,7 +33,6 @@
     <string name="despesa_historico_titulo">Despesas lançadas</string>
     <string name="despesa_lista_vazia">Nenhuma despesa lançada até o momento.</string>
 
-    <!-- Ratear Conta -->
     <string name="rateio_titulo">Ratear Conta</string>
     <string name="rateio_lista_vazia">Cadastre pessoas e lance despesas para calcular o rateio.</string>
     <string name="rateio_total_conta">Total da conta: %1$s</string>
@@ -49,7 +45,6 @@
     <string name="rateio_dialog_cancelar">Cancelar</string>
     <string name="rateio_limpo_sucesso">Rateio reiniciado. Pronto para um novo evento!</string>
 
-    <!-- Navegação -->
     <string name="acao_voltar">Voltar</string>
     <string name="acao_remover">Remover</string>
 </resources>

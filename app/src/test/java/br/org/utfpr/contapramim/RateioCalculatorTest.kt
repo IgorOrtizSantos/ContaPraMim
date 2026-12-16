@@ -86,7 +86,6 @@ class RateioCalculatorTest {
         val fakeDb = FakeContaPraMimDataSource()
         val viewModel = ContaPraMimViewModel(fakeDb)
 
-        // 1. Cadastra Maria, José e Pedro
         viewModel.onNomePessoaChanged("Maria da Silva")
         assertTrue(viewModel.cadastrarPessoa() is CadastroPessoaResultado.Sucesso)
 
@@ -99,7 +98,6 @@ class RateioCalculatorTest {
         viewModel.onNomePessoaChanged("Pedro Lima")
         assertTrue(viewModel.cadastrarPessoa() is CadastroPessoaResultado.Sucesso)
 
-        // 2. Lança despesas compartilhadas (45 + 15) e individual (10 para José)
         viewModel.onValorDespesaChanged("45,00")
         viewModel.onCompartilhadaChanged(true)
         assertTrue(viewModel.adicionarDespesa() is LancarDespesaResultado.SucessoCompartilhada)
@@ -113,13 +111,11 @@ class RateioCalculatorTest {
         viewModel.onPaganteSelected("José Pereira")
         assertTrue(viewModel.adicionarDespesa() is LancarDespesaResultado.SucessoIndividual)
 
-        // 3. Verifica rateio calculado
         val itens = viewModel.resumoRateio.itens
         assertEquals(20.0, itens.first { it.nome == "Maria da Silva" }.valorTotal, 0.001)
         assertEquals(30.0, itens.first { it.nome == "José Pereira" }.valorTotal, 0.001)
         assertEquals(20.0, itens.first { it.nome == "Pedro Lima" }.valorTotal, 0.001)
 
-        // 4. Novo rateio limpa pessoaParaRatear e Despesas, mantendo todasAsPessoas para autocomplete
         viewModel.limparRateioAtual()
         assertTrue(viewModel.pessoasParaRatear.isEmpty())
         assertTrue(viewModel.despesas.isEmpty())
