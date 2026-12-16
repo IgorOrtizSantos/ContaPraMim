@@ -436,6 +436,7 @@ private fun BordaSerrilhadaRecibo(
             .fillMaxWidth()
             .height(10.dp)
     ) {
+        if (size.width <= 0f || size.height <= 0f) return@Canvas
         val larguraDente = 18.dp.toPx()
         val quantidade = (size.width / larguraDente).toInt().coerceAtLeast(1)
         val passo = size.width / quantidade
@@ -475,6 +476,7 @@ private fun CodigoBarrasRecibo(
         )
     }
     Canvas(modifier = modifier) {
+        if (size.width <= 0f || size.height <= 0f) return@Canvas
         val totalUnidades = padrao.sum().toFloat()
         val larguraUnidade = size.width / totalUnidades
         var x = 0f

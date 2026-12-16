@@ -512,6 +512,7 @@ private fun FaixaAzulejoPortugues(
             .height(22.dp)
             .background(corFundo)
     ) {
+        if (size.height <= 0f || size.width <= 0f) return@Canvas
         val tamanhoAzulejo = size.height
         val quantidade = (size.width / tamanhoAzulejo).toInt() + 1
 
