@@ -65,7 +65,9 @@ fun ContaPraMimNavHost(
                 onRatearContaClick = {
                     viewModel.recarregarDados()
                     navController.navigate(AppRoutes.RATEAR_CONTA)
-                }
+                },
+                quantidadePessoas = viewModel.pessoasParaRatear.size,
+                quantidadeDespesas = viewModel.despesas.size
             )
         }
 

@@ -1,14 +1,18 @@
 package br.org.utfpr.contapramim.ui.screens
 
 import android.content.res.Configuration
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,18 +20,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -38,17 +39,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import br.org.utfpr.contapramim.R
 import br.org.utfpr.contapramim.data.model.RateioItem
 import br.org.utfpr.contapramim.domain.RateioCalculator
 import br.org.utfpr.contapramim.domain.ResumoRateio
 import br.org.utfpr.contapramim.ui.theme.ContaPraMimTheme
+import br.org.utfpr.contapramim.ui.theme.NotaFiscalPalette
 import br.org.utfpr.contapramim.ui.viewmodel.ContaPraMimViewModel
 import kotlinx.coroutines.launch
 
@@ -88,6 +99,17 @@ fun RatearContaContent(
     onVoltarClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val escuro = isSystemInDarkTheme()
+    val corFundoMesa = if (escuro) NotaFiscalPalette.FundoMesaEscuro else NotaFiscalPalette.FundoMesaClaro
+    val corPapel = if (escuro) NotaFiscalPalette.PapelEscuro else NotaFiscalPalette.PapelClaro
+    val corTinta = if (escuro) NotaFiscalPalette.TintaEscuro else NotaFiscalPalette.TintaClaro
+    val corTintaSecundaria = if (escuro) {
+        NotaFiscalPalette.TintaSecundariaEscuro
+    } else {
+        NotaFiscalPalette.TintaSecundariaClaro
+    }
+    val corTraco = if (escuro) NotaFiscalPalette.TracoEscuro else NotaFiscalPalette.TracoClaro
+
     var exibirDialogLimpar by remember { mutableStateOf(false) }
 
     if (exibirDialogLimpar) {
@@ -115,9 +137,16 @@ fun RatearContaContent(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = corFundoMesa,
         topBar = {
             TopAppBar(
-                title = { Text(text = stringResource(R.string.rateio_titulo)) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.rateio_titulo),
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onVoltarClick) {
                         Icon(
@@ -139,82 +168,172 @@ fun RatearContaContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 24.dp, vertical = 20.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
             if (resumo.itens.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.rateio_lista_vazia),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = corPapel,
+                    shadowElevation = 2.dp
+                ) {
+                    Text(
+                        text = stringResource(R.string.rateio_lista_vazia),
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 14.sp,
+                        color = corTintaSecundaria,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(24.dp)
+                    )
+                }
             } else {
-                OutlinedCard(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
-                    shape = RoundedCornerShape(8.dp),
-                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline)
+                        .weight(1f)
                 ) {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        items(items = resumo.itens, key = { it.nome }) { item ->
-                            RateioPessoaRow(item = item)
-                            HorizontalDivider()
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    BordaSerrilhadaRecibo(
+                        corPapel = corPapel,
+                        apontarParaCima = true
                     )
-                ) {
+
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .background(corPapel)
+                            .padding(horizontal = 20.dp, vertical = 14.dp)
                     ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = stringResource(R.string.rateio_nota_estabelecimento),
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                letterSpacing = 2.sp,
+                                color = corTinta
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(R.string.rateio_nota_subtitulo),
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 11.sp,
+                                color = corTintaSecundaria,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+                        LinhaTracejadaNota(corTraco = corTraco)
+                        Spacer(modifier = Modifier.height(8.dp))
+
                         Text(
-                            text = stringResource(
-                                R.string.rateio_total_conta,
-                                RateioCalculator.formatarMoeda(resumo.totalGeral)
-                            ),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = stringResource(R.string.rateio_nota_cabecalho_itens),
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                            color = corTintaSecundaria,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center
                         )
-                        Text(
-                            text = stringResource(
-                                R.string.rateio_compartilhado_resumo,
-                                RateioCalculator.formatarMoeda(resumo.totalCompartilhado)
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                        LinhaTracejadaNota(corTraco = corTraco)
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                        ) {
+                            items(items = resumo.itens, key = { it.nome }) { item ->
+                                RateioNotaItemRow(
+                                    item = item,
+                                    corTinta = corTinta,
+                                    corTintaSecundaria = corTintaSecundaria,
+                                    corTraco = corTraco
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                        LinhaTracejadaNota(corTraco = corTraco)
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        LinhaResumoNota(
+                            rotulo = stringResource(R.string.rateio_nota_compartilhado),
+                            valor = RateioCalculator.formatarMoeda(resumo.totalCompartilhado),
+                            corTinta = corTintaSecundaria,
+                            destaque = false
                         )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        LinhaResumoNota(
+                            rotulo = stringResource(R.string.rateio_nota_individual),
+                            valor = RateioCalculator.formatarMoeda(resumo.totalIndividual),
+                            corTinta = corTintaSecundaria,
+                            destaque = false
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        LinhaResumoNota(
+                            rotulo = stringResource(R.string.rateio_nota_total),
+                            valor = RateioCalculator.formatarMoeda(resumo.totalGeral),
+                            corTinta = corTinta,
+                            destaque = true
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+                        LinhaTracejadaNota(corTraco = corTraco)
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        CodigoBarrasRecibo(
+                            corBarra = corTinta.copy(alpha = 0.82f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                                .height(34.dp)
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
                         Text(
-                            text = stringResource(
-                                R.string.rateio_especifico_resumo,
-                                RateioCalculator.formatarMoeda(resumo.totalIndividual)
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = stringResource(R.string.rateio_nota_obrigado),
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp,
+                            letterSpacing = 1.sp,
+                            color = corTintaSecundaria,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center
                         )
                     }
+
+                    BordaSerrilhadaRecibo(
+                        corPapel = corPapel,
+                        apontarParaCima = false
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 OutlinedButton(
                     onClick = { exibirDialogLimpar = true },
-                    modifier = Modifier.fillMaxWidth()
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Filled.RestartAlt,
                         contentDescription = null
                     )
-                    Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-                    Text(text = stringResource(R.string.rateio_btn_novo))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.rateio_btn_novo),
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }
@@ -222,8 +341,11 @@ fun RatearContaContent(
 }
 
 @Composable
-private fun RateioPessoaRow(
+private fun RateioNotaItemRow(
     item: RateioItem,
+    corTinta: Color,
+    corTintaSecundaria: Color,
+    corTraco: Color,
     modifier: Modifier = Modifier
 ) {
     val linhaPrincipal = "${item.nome} - ${RateioCalculator.formatarMoeda(item.valorTotal)}"
@@ -231,25 +353,147 @@ private fun RateioPessoaRow(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .padding(vertical = 8.dp)
     ) {
         Text(
             text = linhaPrincipal,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            color = corTinta
         )
         if (item.valorIndividual > 0.0) {
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Compartilhado: ${RateioCalculator.formatarMoeda(item.valorCompartilhado)} + Individual: ${RateioCalculator.formatarMoeda(item.valorIndividual)}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = "  COMP: ${RateioCalculator.formatarMoeda(item.valorCompartilhado)} | INDIV: ${RateioCalculator.formatarMoeda(item.valorIndividual)}",
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                color = corTintaSecundaria
             )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        LinhaTracejadaNota(corTraco = corTraco.copy(alpha = 0.45f))
+    }
+}
+
+@Composable
+private fun LinhaResumoNota(
+    rotulo: String,
+    valor: String,
+    corTinta: Color,
+    destaque: Boolean
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = rotulo,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = if (destaque) FontWeight.Bold else FontWeight.Normal,
+            fontSize = if (destaque) 15.sp else 12.sp,
+            color = corTinta
+        )
+        Text(
+            text = valor,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = if (destaque) FontWeight.Bold else FontWeight.Medium,
+            fontSize = if (destaque) 16.sp else 13.sp,
+            color = corTinta
+        )
+    }
+}
+
+@Composable
+private fun LinhaTracejadaNota(
+    corTraco: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(2.dp)
+    ) {
+        drawLine(
+            color = corTraco,
+            start = Offset(0f, size.height / 2f),
+            end = Offset(size.width, size.height / 2f),
+            strokeWidth = 2f,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
+        )
+    }
+}
+
+@Composable
+private fun BordaSerrilhadaRecibo(
+    corPapel: Color,
+    apontarParaCima: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(10.dp)
+    ) {
+        val larguraDente = 18.dp.toPx()
+        val quantidade = (size.width / larguraDente).toInt().coerceAtLeast(1)
+        val passo = size.width / quantidade
+
+        val path = Path().apply {
+            if (apontarParaCima) {
+                moveTo(0f, size.height)
+                for (i in 0 until quantidade) {
+                    val xInicio = i * passo
+                    lineTo(xInicio + passo / 2f, 0f)
+                    lineTo(xInicio + passo, size.height)
+                }
+                close()
+            } else {
+                moveTo(0f, 0f)
+                for (i in 0 until quantidade) {
+                    val xInicio = i * passo
+                    lineTo(xInicio + passo / 2f, size.height)
+                    lineTo(xInicio + passo, 0f)
+                }
+                close()
+            }
+        }
+        drawPath(path = path, color = corPapel)
+    }
+}
+
+@Composable
+private fun CodigoBarrasRecibo(
+    corBarra: Color,
+    modifier: Modifier = Modifier
+) {
+    val padrao = remember {
+        listOf(
+            2, 1, 1, 3, 1, 2, 1, 1, 2, 2, 1, 3, 1, 1, 2, 1,
+            3, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 2, 1, 3, 1, 1, 2
+        )
+    }
+    Canvas(modifier = modifier) {
+        val totalUnidades = padrao.sum().toFloat()
+        val larguraUnidade = size.width / totalUnidades
+        var x = 0f
+
+        padrao.forEachIndexed { indice, peso ->
+            val largura = peso * larguraUnidade
+            if (indice % 2 == 0) {
+                drawRect(
+                    color = corBarra,
+                    topLeft = Offset(x, 0f),
+                    size = Size(largura, size.height)
+                )
+            }
+            x += largura
         }
     }
 }
 
-@Preview(showBackground = true, name = "Ratear Conta - Claro")
+@Preview(showBackground = true, name = "Ratear Conta - Nota Fiscal Claro")
 @Composable
 private fun RatearContaPreviewClaro() {
     ContaPraMimTheme(darkTheme = false) {
@@ -274,7 +518,7 @@ private fun RatearContaPreviewClaro() {
 @Preview(
     showBackground = true,
     uiMode = Configuration.UI_MODE_NIGHT_YES,
-    name = "Ratear Conta - Escuro"
+    name = "Ratear Conta - Nota Fiscal Escuro"
 )
 @Composable
 private fun RatearContaPreviewEscuro() {
