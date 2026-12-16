@@ -1,3 +1,55 @@
 <resources>
     <string name="app_name">ContaPraMim</string>
+
+    <!-- Menu Principal -->
+    <string name="menu_titulo">Conta Pra Mim</string>
+    <string name="menu_subtitulo">Partilha de contas em refeições coletivas</string>
+    <string name="menu_cadastro_pessoas">Cadastro de Pessoas</string>
+    <string name="menu_lancar_despesas">Lançar Despesas</string>
+    <string name="menu_ratear_conta">Ratear Conta</string>
+
+    <!-- Cadastro de Pessoas -->
+    <string name="cadastro_titulo">Cadastrar Pessoa</string>
+    <string name="cadastro_label_nome">Nome:</string>
+    <string name="cadastro_hint_nome">Digite o nome da pessoa</string>
+    <string name="cadastro_btn_cadastrar">Cadastrar</string>
+    <string name="cadastro_participantes_titulo">Participantes do rateio atual</string>
+    <string name="cadastro_lista_vazia">Nenhuma pessoa cadastrada para este rateio ainda.</string>
+    <string name="cadastro_erro_nome_vazio">Informe o nome da pessoa.</string>
+    <string name="cadastro_erro_ja_cadastrada">%1$s já está participando deste rateio.</string>
+    <string name="cadastro_sucesso">%1$s adicionada(o) ao rateio.</string>
+    <string name="cadastro_removida">%1$s removida(o) do rateio.</string>
+
+    <!-- Lançar Despesas -->
+    <string name="despesa_titulo">Lançar Despesas</string>
+    <string name="despesa_label_valor">Valor:</string>
+    <string name="despesa_hint_valor">0,00</string>
+    <string name="despesa_compartilhada">Despesa Compartilhada</string>
+    <string name="despesa_label_quem_paga">Quem Paga:</string>
+    <string name="despesa_hint_quem_paga">Selecione uma pessoa</string>
+    <string name="despesa_sem_pessoas">Cadastre pessoas primeiro</string>
+    <string name="despesa_btn_adicionar">Adicionar Despesa</string>
+    <string name="despesa_erro_valor_invalido">Informe um valor maior que zero.</string>
+    <string name="despesa_erro_selecione_pagante">Selecione quem paga a despesa individual.</string>
+    <string name="despesa_sucesso_compartilhada">Despesa compartilhada de %1$s adicionada.</string>
+    <string name="despesa_sucesso_individual">Despesa de %1$s para %2$s adicionada.</string>
+    <string name="despesa_historico_titulo">Despesas lançadas</string>
+    <string name="despesa_lista_vazia">Nenhuma despesa lançada até o momento.</string>
+
+    <!-- Ratear Conta -->
+    <string name="rateio_titulo">Ratear Conta</string>
+    <string name="rateio_lista_vazia">Cadastre pessoas e lance despesas para calcular o rateio.</string>
+    <string name="rateio_total_conta">Total da conta: %1$s</string>
+    <string name="rateio_compartilhado_resumo">Despesas compartilhadas: %1$s</string>
+    <string name="rateio_especifico_resumo">Despesas individuais: %1$s</string>
+    <string name="rateio_btn_novo">Novo Rateio</string>
+    <string name="rateio_dialog_titulo">Iniciar novo rateio?</string>
+    <string name="rateio_dialog_mensagem">Os participantes e despesas do rateio atual serão limpos. O histórico de nomes para autocompletar será mantido.</string>
+    <string name="rateio_dialog_confirmar">Limpar</string>
+    <string name="rateio_dialog_cancelar">Cancelar</string>
+    <string name="rateio_limpo_sucesso">Rateio reiniciado. Pronto para um novo evento!</string>
+
+    <!-- Navegação -->
+    <string name="acao_voltar">Voltar</string>
+    <string name="acao_remover">Remover</string>
 </resources>
