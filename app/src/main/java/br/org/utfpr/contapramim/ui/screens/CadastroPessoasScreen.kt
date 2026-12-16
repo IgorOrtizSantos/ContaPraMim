@@ -5,11 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -52,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -125,6 +128,7 @@ fun CadastroPessoasContent(
     modifier: Modifier = Modifier
 ) {
     var menuExpandido by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
     val sugestoesFiltradas = remember(nomeInput, sugestoes) {
         if (nomeInput.isBlank()) {
             emptyList()
@@ -169,160 +173,163 @@ fun CadastroPessoasContent(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 20.dp, vertical = 20.dp)
+                .imePadding(),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            ElevatedCard(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.elevatedCardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp)
-            ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Text(
-                        text = stringResource(R.string.cadastro_label_nome),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    ExposedDropdownMenuBox(
-                        expanded = exibirDropdown,
-                        onExpandedChange = { menuExpandido = it }
-                    ) {
-                        OutlinedTextField(
-                            value = nomeInput,
-                            onValueChange = { texto ->
-                                onNomeChanged(texto)
-                                menuExpandido = texto.isNotBlank()
-                            },
-                            placeholder = {
-                                Text(text = stringResource(R.string.cadastro_hint_nome))
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Filled.PersonOutline,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            keyboardOptions = KeyboardOptions(
-                                capitalization = KeyboardCapitalization.Words,
-                                imeAction = ImeAction.Done
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    menuExpandido = false
-                                    onCadastrarClick()
-                                }
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .menuAnchor(
-                                    type = MenuAnchorType.PrimaryEditable,
-                                    enabled = true
-                                )
+            item {
+                ElevatedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp)
+                ) {
+                    Column(modifier = Modifier.padding(20.dp)) {
+                        Text(
+                            text = stringResource(R.string.cadastro_label_nome),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
 
-                        ExposedDropdownMenu(
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        ExposedDropdownMenuBox(
                             expanded = exibirDropdown,
-                            onDismissRequest = { menuExpandido = false }
+                            onExpandedChange = { menuExpandido = it }
                         ) {
-                            sugestoesFiltradas.forEach { sugestao ->
-                                DropdownMenuItem(
-                                    text = { Text(text = sugestao) },
-                                    onClick = {
-                                        onSugestaoSelecionada(sugestao)
+                            OutlinedTextField(
+                                value = nomeInput,
+                                onValueChange = { texto ->
+                                    onNomeChanged(texto)
+                                    menuExpandido = texto.isNotBlank()
+                                },
+                                placeholder = {
+                                    Text(text = stringResource(R.string.cadastro_hint_nome))
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Filled.PersonOutline,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                },
+                                singleLine = true,
+                                shape = RoundedCornerShape(14.dp),
+                                keyboardOptions = KeyboardOptions(
+                                    capitalization = KeyboardCapitalization.Words,
+                                    imeAction = ImeAction.Done
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onDone = {
                                         menuExpandido = false
+                                        focusManager.clearFocus()
+                                        onCadastrarClick()
                                     }
-                                )
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .menuAnchor(
+                                        type = MenuAnchorType.PrimaryEditable,
+                                        enabled = true
+                                    )
+                            )
+
+                            ExposedDropdownMenu(
+                                expanded = exibirDropdown,
+                                onDismissRequest = { menuExpandido = false }
+                            ) {
+                                sugestoesFiltradas.forEach { sugestao ->
+                                    DropdownMenuItem(
+                                        text = { Text(text = sugestao) },
+                                        onClick = {
+                                            onSugestaoSelecionada(sugestao)
+                                            menuExpandido = false
+                                        }
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(18.dp))
+                        Spacer(modifier = Modifier.height(18.dp))
 
-                    Button(
-                        onClick = {
-                            menuExpandido = false
-                            onCadastrarClick()
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.PersonAdd,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = stringResource(R.string.cadastro_btn_cadastrar))
+                        Button(
+                            onClick = {
+                                menuExpandido = false
+                                focusManager.clearFocus()
+                                onCadastrarClick()
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.PersonAdd,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(text = stringResource(R.string.cadastro_btn_cadastrar))
+                        }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = stringResource(R.string.cadastro_participantes_titulo),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.primaryContainer
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = pessoasParaRatear.size.toString(),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        text = stringResource(R.string.cadastro_participantes_titulo),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Text(
+                            text = pessoasParaRatear.size.toString(),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        )
+                    }
                 }
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
 
             if (pessoasParaRatear.isEmpty()) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                ) {
-                    Text(
-                        text = stringResource(R.string.cadastro_lista_vazia),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(18.dp)
-                    )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(items = pessoasParaRatear, key = { it.id }) { pessoa ->
-                        ParticipanteCard(
-                            pessoa = pessoa,
-                            onRemoverClick = { onRemoverPessoaClick(pessoa) }
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.cadastro_lista_vazia),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(18.dp)
                         )
                     }
+                }
+            } else {
+                items(items = pessoasParaRatear, key = { it.id }) { pessoa ->
+                    ParticipanteCard(
+                        pessoa = pessoa,
+                        onRemoverClick = { onRemoverPessoaClick(pessoa) }
+                    )
                 }
             }
         }

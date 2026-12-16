@@ -53,19 +53,16 @@ fun ContaPraMimNavHost(
         }
     ) {
         composable(AppRoutes.MENU) {
+            val navegarPara: (String) -> Unit = { rota ->
+                viewModel.recarregarDados()
+                navController.navigate(rota) {
+                    launchSingleTop = true
+                }
+            }
             MenuPrincipalScreen(
-                onCadastroPessoasClick = {
-                    viewModel.recarregarDados()
-                    navController.navigate(AppRoutes.CADASTRO_PESSOAS)
-                },
-                onLancarDespesasClick = {
-                    viewModel.recarregarDados()
-                    navController.navigate(AppRoutes.LANCAR_DESPESAS)
-                },
-                onRatearContaClick = {
-                    viewModel.recarregarDados()
-                    navController.navigate(AppRoutes.RATEAR_CONTA)
-                },
+                onCadastroPessoasClick = { navegarPara(AppRoutes.CADASTRO_PESSOAS) },
+                onLancarDespesasClick = { navegarPara(AppRoutes.LANCAR_DESPESAS) },
+                onRatearContaClick = { navegarPara(AppRoutes.RATEAR_CONTA) },
                 quantidadePessoas = viewModel.pessoasParaRatear.size,
                 quantidadeDespesas = viewModel.despesas.size
             )

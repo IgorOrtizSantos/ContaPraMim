@@ -79,6 +79,9 @@ class RateioCalculatorTest {
 
         viewModel.onValorDespesaChanged("123,4567")
         assertEquals("123,45", viewModel.valorDespesaInput)
+
+        viewModel.onCompartilhadaChanged(false)
+        assertEquals(LancarDespesaResultado.SemPessoasCadastradas, viewModel.adicionarDespesa())
     }
 
     @Test

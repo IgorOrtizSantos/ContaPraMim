@@ -15,13 +15,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -62,6 +64,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -108,6 +111,8 @@ fun LancarDespesasScreen(
             val mensagem = when (val resultado = viewModel.adicionarDespesa()) {
                 LancarDespesaResultado.ValorInvalido ->
                     context.getString(R.string.despesa_erro_valor_invalido)
+                LancarDespesaResultado.SemPessoasCadastradas ->
+                    context.getString(R.string.despesa_erro_sem_pessoas)
                 LancarDespesaResultado.PaganteNaoSelecionado ->
                     context.getString(R.string.despesa_erro_selecione_pagante)
                 is LancarDespesaResultado.SucessoCompartilhada ->
@@ -156,6 +161,7 @@ fun LancarDespesasContent(
     val corTinta = if (escuro) AzulejoPalette.TintaEscura else AzulejoPalette.TintaClara
 
     var spinnerExpandido by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
     val quemPagaHabilitado = !compartilhada && pessoasParaRatear.isNotEmpty()
 
     val campoColors = OutlinedTextFieldDefaults.colors(
@@ -204,18 +210,18 @@ fun LancarDespesasContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
             Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(6.dp),
                 color = corPapel,
                 shadowElevation = 6.dp,
                 border = BorderStroke(2.dp, corAzul)
             ) {
-                Column(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     FaixaAzulejoPortugues(
                         corAzul = corTopo,
                         corFundo = if (escuro) Color(0xFF1F2B40) else Color.White,
@@ -224,7 +230,7 @@ fun LancarDespesasContent(
 
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
+                            .fillMaxWidth()
                             .padding(10.dp)
                             .border(
                                 width = 1.dp,
@@ -233,7 +239,7 @@ fun LancarDespesasContent(
                             )
                             .padding(horizontal = 16.dp, vertical = 14.dp)
                     ) {
-                        Column(modifier = Modifier.fillMaxSize()) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally
@@ -305,6 +311,12 @@ fun LancarDespesasContent(
                                 keyboardOptions = KeyboardOptions(
                                     keyboardType = KeyboardType.Decimal,
                                     imeAction = ImeAction.Done
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onDone = {
+                                        focusManager.clearFocus()
+                                        onAdicionarClick()
+                                    }
                                 ),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -416,7 +428,11 @@ fun LancarDespesasContent(
                             Spacer(modifier = Modifier.height(14.dp))
 
                             Button(
-                                onClick = onAdicionarClick,
+                                onClick = {
+                                    spinnerExpandido = false
+                                    focusManager.clearFocus()
+                                    onAdicionarClick()
+                                },
                                 shape = RoundedCornerShape(6.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = corTopo,
@@ -470,11 +486,11 @@ fun LancarDespesasContent(
                                         .padding(vertical = 8.dp)
                                 )
                             } else {
-                                LazyColumn(
-                                    modifier = Modifier.weight(1f),
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
                                     verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
-                                    items(items = despesas, key = { it.id }) { despesa ->
+                                    despesas.forEach { despesa ->
                                         ItemEmentaRow(
                                             despesa = despesa,
                                             corTinta = corTinta,

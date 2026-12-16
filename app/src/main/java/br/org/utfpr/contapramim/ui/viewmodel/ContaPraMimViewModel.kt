@@ -19,6 +19,7 @@ sealed interface CadastroPessoaResultado {
 
 sealed interface LancarDespesaResultado {
     data object ValorInvalido : LancarDespesaResultado
+    data object SemPessoasCadastradas : LancarDespesaResultado
     data object PaganteNaoSelecionado : LancarDespesaResultado
     data class SucessoCompartilhada(val valorFormatado: String) : LancarDespesaResultado
     data class SucessoIndividual(val valorFormatado: String, val pagante: String) : LancarDespesaResultado
@@ -149,8 +150,13 @@ class ContaPraMimViewModel(
         val valor = RateioCalculator.parseValorMonetario(valorDespesaInput)
             ?: return LancarDespesaResultado.ValorInvalido
 
-        if (!despesaCompartilhada && paganteSelecionado.isBlank()) {
-            return LancarDespesaResultado.PaganteNaoSelecionado
+        if (!despesaCompartilhada) {
+            if (pessoasParaRatear.isEmpty()) {
+                return LancarDespesaResultado.SemPessoasCadastradas
+            }
+            if (paganteSelecionado.isBlank()) {
+                return LancarDespesaResultado.PaganteNaoSelecionado
+            }
         }
 
         val despesa = Despesa(

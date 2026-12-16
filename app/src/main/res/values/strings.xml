@@ -35,6 +35,7 @@
     <string name="despesa_sem_pessoas">Cadastre pessoas primeiro</string>
     <string name="despesa_btn_adicionar">Adicionar Despesa</string>
     <string name="despesa_erro_valor_invalido">Informe um valor maior que zero.</string>
+    <string name="despesa_erro_sem_pessoas">Cadastre ao menos uma pessoa antes de lançar uma despesa individual.</string>
     <string name="despesa_erro_selecione_pagante">Selecione quem paga a despesa individual.</string>
     <string name="despesa_sucesso_compartilhada">Despesa compartilhada de %1$s adicionada.</string>
     <string name="despesa_sucesso_individual">Despesa de %1$s para %2$s adicionada.</string>
