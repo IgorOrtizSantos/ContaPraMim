@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import br.org.utfpr.contapramim.ui.screens.CadastroPessoasScreen
 import br.org.utfpr.contapramim.ui.screens.MenuPrincipalScreen
 import br.org.utfpr.contapramim.ui.viewmodel.ContaPraMimViewModel
 
@@ -71,9 +72,10 @@ fun ContaPraMimNavHost(
         }
 
         composable(AppRoutes.CADASTRO_PESSOAS) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(text = "Cadastro de Pessoas")
-            }
+            CadastroPessoasScreen(
+                viewModel = viewModel,
+                onVoltarClick = { navController.popBackStack() }
+            )
         }
 
         composable(AppRoutes.LANCAR_DESPESAS) {

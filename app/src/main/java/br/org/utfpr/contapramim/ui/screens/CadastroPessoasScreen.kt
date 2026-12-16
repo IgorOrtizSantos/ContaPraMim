@@ -1,0 +1,336 @@
+package br.org.utfpr.contapramim.ui.screens
+
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import br.org.utfpr.contapramim.R
+import br.org.utfpr.contapramim.data.model.Pessoa
+import br.org.utfpr.contapramim.ui.theme.ContaPraMimTheme
+import br.org.utfpr.contapramim.ui.viewmodel.CadastroPessoaResultado
+import br.org.utfpr.contapramim.ui.viewmodel.ContaPraMimViewModel
+import kotlinx.coroutines.launch
+
+@Composable
+fun CadastroPessoasScreen(
+    viewModel: ContaPraMimViewModel,
+    onVoltarClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    CadastroPessoasContent(
+        nomeInput = viewModel.nomePessoaInput,
+        sugestoes = viewModel.sugestoesPessoas,
+        pessoasParaRatear = viewModel.pessoasParaRatear,
+        snackbarHostState = snackbarHostState,
+        onNomeChanged = viewModel::onNomePessoaChanged,
+        onSugestaoSelecionada = viewModel::onSugestaoSelecionada,
+        onCadastrarClick = {
+            val mensagem = when (val resultado = viewModel.cadastrarPessoa()) {
+                CadastroPessoaResultado.NomeVazio ->
+                    context.getString(R.string.cadastro_erro_nome_vazio)
+                is CadastroPessoaResultado.JaCadastrada ->
+                    context.getString(R.string.cadastro_erro_ja_cadastrada, resultado.nome)
+                is CadastroPessoaResultado.Sucesso ->
+                    context.getString(R.string.cadastro_sucesso, resultado.nome)
+            }
+            coroutineScope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(mensagem)
+            }
+        },
+        onRemoverPessoaClick = { pessoa ->
+            viewModel.removerPessoaDoRateio(pessoa)
+            coroutineScope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(
+                    context.getString(R.string.cadastro_removida, pessoa.nome)
+                )
+            }
+        },
+        onVoltarClick = onVoltarClick,
+        modifier = modifier
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CadastroPessoasContent(
+    nomeInput: String,
+    sugestoes: List<String>,
+    pessoasParaRatear: List<Pessoa>,
+    snackbarHostState: SnackbarHostState,
+    onNomeChanged: (String) -> Unit,
+    onSugestaoSelecionada: (String) -> Unit,
+    onCadastrarClick: () -> Unit,
+    onRemoverPessoaClick: (Pessoa) -> Unit,
+    onVoltarClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var menuExpandido by remember { mutableStateOf(false) }
+    val sugestoesFiltradas = remember(nomeInput, sugestoes) {
+        if (nomeInput.isBlank()) {
+            emptyList()
+        } else {
+            sugestoes.filterNot { it.equals(nomeInput.trim(), ignoreCase = true) }
+        }
+    }
+    val exibirDropdown = menuExpandido && sugestoesFiltradas.isNotEmpty()
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text(text = stringResource(R.string.cadastro_titulo)) },
+                navigationIcon = {
+                    IconButton(onClick = onVoltarClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.acao_voltar)
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            )
+        },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 24.dp, vertical = 20.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.cadastro_label_nome),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            ExposedDropdownMenuBox(
+                expanded = exibirDropdown,
+                onExpandedChange = { menuExpandido = it }
+            ) {
+                OutlinedTextField(
+                    value = nomeInput,
+                    onValueChange = { texto ->
+                        onNomeChanged(texto)
+                        menuExpandido = texto.isNotBlank()
+                    },
+                    placeholder = { Text(text = stringResource(R.string.cadastro_hint_nome)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            menuExpandido = false
+                            onCadastrarClick()
+                        }
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(
+                            type = MenuAnchorType.PrimaryEditable,
+                            enabled = true
+                        )
+                )
+
+                ExposedDropdownMenu(
+                    expanded = exibirDropdown,
+                    onDismissRequest = { menuExpandido = false }
+                ) {
+                    sugestoesFiltradas.forEach { sugestao ->
+                        DropdownMenuItem(
+                            text = { Text(text = sugestao) },
+                            onClick = {
+                                onSugestaoSelecionada(sugestao)
+                                menuExpandido = false
+                            }
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Button(
+                onClick = {
+                    menuExpandido = false
+                    onCadastrarClick()
+                },
+                modifier = Modifier.widthIn(min = 160.dp)
+            ) {
+                Text(text = stringResource(R.string.cadastro_btn_cadastrar))
+            }
+
+            Spacer(modifier = Modifier.height(28.dp))
+            HorizontalDivider()
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = stringResource(R.string.cadastro_participantes_titulo),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            if (pessoasParaRatear.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.cadastro_lista_vazia),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    items(items = pessoasParaRatear, key = { it.id }) { pessoa ->
+                        ParticipanteRow(
+                            pessoa = pessoa,
+                            onRemoverClick = { onRemoverPessoaClick(pessoa) }
+                        )
+                        HorizontalDivider()
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ParticipanteRow(
+    pessoa: Pessoa,
+    onRemoverClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Person,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = pessoa.nome,
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
+        IconButton(onClick = onRemoverClick) {
+            Icon(
+                imageVector = Icons.Filled.DeleteOutline,
+                contentDescription = stringResource(R.string.acao_remover),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Cadastro Pessoas - Claro")
+@Composable
+private fun CadastroPessoasPreviewClaro() {
+    ContaPraMimTheme(darkTheme = false) {
+        CadastroPessoasContent(
+            nomeInput = "Maria",
+            sugestoes = listOf("Maria da Silva", "Mariana Souza"),
+            pessoasParaRatear = listOf(
+                Pessoa(1, "Maria da Silva"),
+                Pessoa(2, "José Pereira"),
+                Pessoa(3, "Pedro Lima")
+            ),
+            snackbarHostState = remember { SnackbarHostState() },
+            onNomeChanged = {},
+            onSugestaoSelecionada = {},
+            onCadastrarClick = {},
+            onRemoverPessoaClick = {},
+            onVoltarClick = {}
+        )
+    }
+}
+
+@Preview(
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    name = "Cadastro Pessoas - Escuro"
+)
+@Composable
+private fun CadastroPessoasPreviewEscuro() {
+    ContaPraMimTheme(darkTheme = true) {
+        CadastroPessoasContent(
+            nomeInput = "",
+            sugestoes = emptyList(),
+            pessoasParaRatear = listOf(Pessoa(1, "Maria da Silva")),
+            snackbarHostState = remember { SnackbarHostState() },
+            onNomeChanged = {},
+            onSugestaoSelecionada = {},
+            onCadastrarClick = {},
+            onRemoverPessoaClick = {},
+            onVoltarClick = {}
+        )
+    }
+}
