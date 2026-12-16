@@ -57,12 +57,28 @@ class RateioCalculatorTest {
     }
 
     @Test
-    fun `parseValorMonetario aceita virgula e ponto e rejeita valores invalidos`() {
+    fun `parseValorMonetario aceita virgula e ponto e rejeita valores invalidos ou acima do limite`() {
         assertEquals(45.5, RateioCalculator.parseValorMonetario("45,50")!!, 0.001)
         assertEquals(15.0, RateioCalculator.parseValorMonetario("15.00")!!, 0.001)
+        assertEquals(1_000_000.0, RateioCalculator.parseValorMonetario("1000000")!!, 0.001)
         assertNull(RateioCalculator.parseValorMonetario(""))
         assertNull(RateioCalculator.parseValorMonetario("0"))
         assertNull(RateioCalculator.parseValorMonetario("-10"))
+        assertNull(RateioCalculator.parseValorMonetario("1000000.01"))
+        assertNull(RateioCalculator.parseValorMonetario("Infinity"))
+        assertNull(RateioCalculator.parseValorMonetario("NaN"))
+    }
+
+    @Test
+    fun `ViewModel sanitiza nome e limita casas decimais do valor`() {
+        val viewModel = ContaPraMimViewModel(FakeContaPraMimDataSource())
+
+        viewModel.onNomePessoaChanged("Maria\n\t" + "a".repeat(120))
+        assertEquals(ContaPraMimViewModel.MAX_NOME_LENGTH, viewModel.nomePessoaInput.length)
+        assertTrue(viewModel.nomePessoaInput.none { it.isISOControl() })
+
+        viewModel.onValorDespesaChanged("123,4567")
+        assertEquals("123,45", viewModel.valorDespesaInput)
     }
 
     @Test

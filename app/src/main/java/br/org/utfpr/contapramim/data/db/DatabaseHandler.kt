@@ -59,26 +59,32 @@ class DatabaseHandler private constructor(context: Context) :
         if (nomeLimpo.isEmpty()) return false
 
         val db = writableDatabase
-        val valoresHistorico = ContentValues().apply {
-            put(COL_NOME, nomeLimpo)
-        }
-        db.insertWithOnConflict(
-            TABLE_TODAS_AS_PESSOAS,
-            null,
-            valoresHistorico,
-            SQLiteDatabase.CONFLICT_IGNORE
-        )
+        db.beginTransaction()
+        return try {
+            val valoresHistorico = ContentValues().apply {
+                put(COL_NOME, nomeLimpo)
+            }
+            db.insertWithOnConflict(
+                TABLE_TODAS_AS_PESSOAS,
+                null,
+                valoresHistorico,
+                SQLiteDatabase.CONFLICT_IGNORE
+            )
 
-        val valoresRateio = ContentValues().apply {
-            put(COL_NOME, nomeLimpo)
+            val valoresRateio = ContentValues().apply {
+                put(COL_NOME, nomeLimpo)
+            }
+            val rowId = db.insertWithOnConflict(
+                TABLE_PESSOA_PARA_RATEAR,
+                null,
+                valoresRateio,
+                SQLiteDatabase.CONFLICT_IGNORE
+            )
+            db.setTransactionSuccessful()
+            rowId != -1L
+        } finally {
+            db.endTransaction()
         }
-        val rowId = db.insertWithOnConflict(
-            TABLE_PESSOA_PARA_RATEAR,
-            null,
-            valoresRateio,
-            SQLiteDatabase.CONFLICT_IGNORE
-        )
-        return rowId != -1L
     }
 
     override fun buscarSugestoesPessoas(termo: String): List<String> {
@@ -97,11 +103,12 @@ class DatabaseHandler private constructor(context: Context) :
                 "$COL_NOME COLLATE NOCASE ASC"
             )
         } else {
+            val filtroEscapado = escaparLike(filtro)
             db.query(
                 TABLE_TODAS_AS_PESSOAS,
                 arrayOf(COL_NOME),
-                "$COL_NOME LIKE ?",
-                arrayOf("%$filtro%"),
+                "$COL_NOME LIKE ? ESCAPE '\\'",
+                arrayOf("%$filtroEscapado%"),
                 null,
                 null,
                 "$COL_NOME COLLATE NOCASE ASC"
@@ -151,16 +158,22 @@ class DatabaseHandler private constructor(context: Context) :
 
     override fun removerPessoaDoRateio(pessoa: Pessoa) {
         val db = writableDatabase
-        db.delete(
-            TABLE_PESSOA_PARA_RATEAR,
-            "$COL_ID = ?",
-            arrayOf(pessoa.id.toString())
-        )
-        db.delete(
-            TABLE_DESPESAS,
-            "$COL_COMPARTILHADA = 0 AND $COL_PAGANTE = ? COLLATE NOCASE",
-            arrayOf(pessoa.nome)
-        )
+        db.beginTransaction()
+        try {
+            db.delete(
+                TABLE_PESSOA_PARA_RATEAR,
+                "$COL_ID = ?",
+                arrayOf(pessoa.id.toString())
+            )
+            db.delete(
+                TABLE_DESPESAS,
+                "$COL_COMPARTILHADA = 0 AND $COL_PAGANTE = ? COLLATE NOCASE",
+                arrayOf(pessoa.nome)
+            )
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
     }
 
     override fun inserirDespesa(despesa: Despesa): Long {
@@ -224,8 +237,21 @@ class DatabaseHandler private constructor(context: Context) :
      */
     override fun limparRateioAtual() {
         val db = writableDatabase
-        db.delete(TABLE_DESPESAS, null, null)
-        db.delete(TABLE_PESSOA_PARA_RATEAR, null, null)
+        db.beginTransaction()
+        try {
+            db.delete(TABLE_DESPESAS, null, null)
+            db.delete(TABLE_PESSOA_PARA_RATEAR, null, null)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun escaparLike(termo: String): String {
+        return termo
+            .replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
     }
 
     companion object {

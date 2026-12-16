@@ -61,9 +61,13 @@ object RateioCalculator {
         return String.format(localeBr, "R$ %.2f", valor)
     }
 
+    const val VALOR_MAXIMO_DESPESA = 1_000_000.0
+
     fun parseValorMonetario(texto: String): Double? {
         val limpo = texto.trim().replace(",", ".")
         if (limpo.isEmpty()) return null
-        return limpo.toDoubleOrNull()?.takeIf { it > 0.0 }
+        return limpo.toDoubleOrNull()?.takeIf {
+            it.isFinite() && it > 0.0 && it <= VALOR_MAXIMO_DESPESA
+        }
     }
 }

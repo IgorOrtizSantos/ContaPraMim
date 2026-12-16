@@ -80,8 +80,11 @@ class ContaPraMimViewModel(
     }
 
     fun onNomePessoaChanged(novoNome: String) {
-        nomePessoaInput = novoNome
-        sugestoesPessoas = dataSource.buscarSugestoesPessoas(novoNome)
+        val sanitizado = novoNome
+            .filterNot { it.isISOControl() }
+            .take(MAX_NOME_LENGTH)
+        nomePessoaInput = sanitizado
+        sugestoesPessoas = dataSource.buscarSugestoesPessoas(sanitizado)
     }
 
     fun onSugestaoSelecionada(nome: String) {
@@ -111,12 +114,22 @@ class ContaPraMimViewModel(
     }
 
     fun onValorDespesaChanged(novoValor: String) {
-        // Permite apenas dígitos e um único separador decimal (vírgula ou ponto)
+        // Permite apenas dígitos, um separador decimal (vírgula ou ponto),
+        // até 7 dígitos na parte inteira e até 2 casas decimais.
         val filtrado = buildString {
             var temSeparador = false
+            var digitosInteiros = 0
+            var digitosDecimais = 0
             for (ch in novoValor) {
                 when {
-                    ch.isDigit() -> append(ch)
+                    ch.isDigit() && !temSeparador && digitosInteiros < MAX_DIGITOS_INTEIROS -> {
+                        digitosInteiros++
+                        append(ch)
+                    }
+                    ch.isDigit() && temSeparador && digitosDecimais < MAX_CASAS_DECIMAIS -> {
+                        digitosDecimais++
+                        append(ch)
+                    }
                     (ch == ',' || ch == '.') && !temSeparador -> {
                         temSeparador = true
                         append(ch)
@@ -175,6 +188,12 @@ class ContaPraMimViewModel(
         despesaCompartilhada = true
         paganteSelecionado = ""
         recarregarDados()
+    }
+
+    companion object {
+        const val MAX_NOME_LENGTH = 80
+        private const val MAX_DIGITOS_INTEIROS = 7
+        private const val MAX_CASAS_DECIMAIS = 2
     }
 }
 
